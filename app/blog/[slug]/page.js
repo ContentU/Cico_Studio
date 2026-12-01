@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "../../../components/Header";
@@ -19,11 +20,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const post = await getPostBySlug(params.slug);
   if (!post) return {};
-  return {
-    title: `${post.title} — CICO`,
-    description: post.excerpt || undefined,
-    openGraph: post.image ? { images: [post.image] } : undefined,
-  };
+  return pageMetadata(`/blog/${params.slug}`, {title: `${post.title} — CICO`, description: post.excerpt || undefined, image: post.image, type: "article"});
 }
 
 // CTA in fondo all'articolo: testo specifico per la categoria Hotel, generico

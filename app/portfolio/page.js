@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/seo";
 import Link from "next/link";
 import Header from "../../components/Header";
 import MobileMenu from "../../components/MobileMenu";
@@ -6,10 +7,10 @@ import ClientInteractions from "../../components/ClientInteractions";
 import { getAllPortfolio, fotoVideoTags } from "../../lib/wp";
 import { coverProps } from "../../lib/media";
 
-export const metadata = {
+export const metadata = pageMetadata("/portfolio", {
   title: "Portfolio — CICO",
   description: "Tutti i progetti CICO: hotel, B&B e case vacanza raccontati per immagini.",
-};
+});
 
 // Pagina indice Portfolio: tutti i progetti, 3 colonne su desktop e 2 su mobile.
 // Nessun filtro visibile: i tag di WordPress servono internamente per

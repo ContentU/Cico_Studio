@@ -91,19 +91,19 @@ export default function Hero() {
         <div className="hero-row">
           <Sparkle className="hero-spark" ref={sparkRef} />
           <div className="hero-hey" ref={boxRef}>
-            <h1>
+            <div className="hero-greeting">
               Hey{" "}
               <span className="rot" ref={rotRef} suppressHydrationWarning>
                 Host!
               </span>
-            </h1>
+            </div>
           </div>
         </div>
         <p className="hero-hook">
           <strong>Il soggiorno comincia al <span className="nb">check-in</span>.</strong>{" "}
           <span>La scelta comincia dalle fotografie.</span>
         </p>
-        <p className="hero-pos">Fotografia professionale e produzioni video per l&apos;ospitalità in Sicilia e oltre.</p>
+        <h1 className="hero-pos">Fotografia professionale e produzioni video per l&apos;ospitalità in Sicilia e oltre.</h1>
         <a href="#portfolio" className="scroll-badge" aria-label="Scopri il portfolio">
           <svg viewBox="0 0 100 100" aria-hidden="true">
             <defs>
