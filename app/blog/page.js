@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/seo";
 import Header from "../../components/Header";
 import MobileMenu from "../../components/MobileMenu";
 import Footer from "../../components/Footer";
@@ -6,11 +7,11 @@ import BlogIndex from "../../components/blog/BlogIndex";
 import { getAllPosts } from "../../lib/wp";
 import "../../styles/blog.css";
 
-export const metadata = {
+export const metadata = pageMetadata("/blog", {
   title: "Blog — CICO",
   description:
     "Consigli e riflessioni su fotografia, video e comunicazione per l'ospitalità.",
-};
+});
 
 export default async function BlogPage() {
   const posts = await getAllPosts();
