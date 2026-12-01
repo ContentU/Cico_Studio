@@ -74,7 +74,7 @@ export default async function ServicePage({ params }) {
         <WhyStack why={page.why} images={images.cards} />
         <FaqSection faq={page.faq} />
       </main>
-      <BlogSection posts={posts} fallback={page.blog.fallback} category={page.blog.category} />
+      <BlogSection posts={posts} category={page.blog.category} />
       <div className="service-cta-block">
         <p>{page.cta.text}</p>
       </div>
