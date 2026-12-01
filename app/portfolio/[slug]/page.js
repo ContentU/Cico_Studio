@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 import { notFound } from "next/navigation";
 import { stripTags } from "../../../lib/format";
 import Header from "../../../components/Header";
@@ -31,10 +32,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const item = await getPortfolioBySlug(params.slug);
   if (!item) return {};
-  return {
-    title: `${item.title} — CICO Portfolio`,
-    description: stripTags(item.descrizioneBreve) || undefined,
-  };
+  return pageMetadata(`/portfolio/${params.slug}`, {title: `${item.title} — CICO Portfolio`, description: stripTags(item.descrizioneBreve) || undefined});
 }
 
 export default async function PortfolioDetailPage({ params }) {
