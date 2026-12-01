@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/seo";
 import Header from "../../components/Header";
 import MobileMenu from "../../components/MobileMenu";
 import Footer from "../../components/Footer";
@@ -5,11 +6,11 @@ import ClientInteractions from "../../components/ClientInteractions";
 import { team, teamIntro, partners } from "../../lib/teamContent";
 import "../../styles/team.css";
 
-export const metadata = {
+export const metadata = pageMetadata("/team", {
   title: "Team — CICO",
   description:
     "Fotografo, interior designer, set designer e photo editor: la squadra CICO e la rete di professionisti con cui collaboriamo.",
-};
+});
 
 function initials(name) {
   const w = name.split(" ");
