@@ -1,9 +1,11 @@
+import { SITE_URL } from "../lib/seo";
 import "./globals.css";
 import WhatsAppFab from "../components/WhatsAppFab";
 import MobileCta from "../components/MobileCta";
 import PageLoader from "../components/PageLoader";
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }] },
   title: "CICO — Centro Immagine e Comunicazione per l'Ospitalità",
   description:

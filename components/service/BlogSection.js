@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { coverProps } from "../../lib/media";
 
-// "Approfondimenti dal Blog": articoli WordPress della stessa categoria (vedi
-// getBlogByCategory). Se non ce ne sono, mostra i titoli indicati dal cliente
-// nei testi (`fallback`), non cliccabili, così la sezione resta visibile
-// finché gli articoli non vengono pubblicati.
-export default function BlogSection({ posts, fallback, category }) {
-  const items = posts.length ? posts : fallback.map((f) => ({ ...f, cat: category }));
+// Show only published articles, never editorial placeholders presented as articles.
+export default function BlogSection({ posts, category }) {
+  const items = posts;
   if (!items.length) return null;
   return (
     <section className="blog">
