@@ -1,13 +1,14 @@
+import { pageMetadata } from "../../lib/seo";
 import Header from "../../components/Header";
 import MobileMenu from "../../components/MobileMenu";
 import Footer from "../../components/Footer";
 import ClientInteractions from "../../components/ClientInteractions";
 
-export const metadata = {
+export const metadata = pageMetadata("/strumenti-ai", {
   title: "Strumenti AI per l'ospitalità — CICO",
   description:
     "Risorse pratiche sull'intelligenza artificiale per chi gestisce hotel, B&B e alloggi turistici. Il Prompt Kit CICO sta arrivando.",
-};
+});
 
 // Pagina in preparazione: introduzione + "Coming soon". Verrà sostituita
 // dalla descrizione dei contenuti e dal modulo di iscrizione (opt-in).
