@@ -19,12 +19,14 @@ export default function ClientInteractions() {
       mobileMenu.classList.remove("open");
       burgerBtn.classList.remove("open");
       burgerBtn.setAttribute("aria-expanded", "false");
+      burgerBtn.setAttribute("aria-label", "Apri menu");
       document.body.style.overflow = "";
     };
     const onBurgerClick = () => {
       const isOpen = mobileMenu.classList.toggle("open");
       burgerBtn.classList.toggle("open", isOpen);
       burgerBtn.setAttribute("aria-expanded", String(isOpen));
+      burgerBtn.setAttribute("aria-label", isOpen ? "Chiudi menu" : "Apri menu");
       document.body.style.overflow = isOpen ? "hidden" : "";
     };
     burgerBtn.addEventListener("click", onBurgerClick);
@@ -34,6 +36,12 @@ export default function ClientInteractions() {
       if (window.innerWidth > 1180) closeMobileMenu();
     };
     window.addEventListener("resize", onResizeCloseMenu);
+    const onMenuKeydown = (e) => {
+      if (e.key !== "Escape" || !mobileMenu.classList.contains("open")) return;
+      closeMobileMenu();
+      burgerBtn.focus();
+    };
+    window.addEventListener("keydown", onMenuKeydown);
 
     // Alcuni elementi (main text, servizi) esistono solo nella home: questo
     // componente viene riusato anche in pagine interne (es. dettaglio
@@ -139,19 +147,25 @@ export default function ClientInteractions() {
     let touchStartX = 0;
     let touchStartY = 0;
 
+    // Elemento a cui restituire il focus alla chiusura del lightbox
+    let lightboxOpener = null;
     function openLightbox(index) {
       if (!lightbox || !lightboxTrack) return;
+      lightboxOpener = document.activeElement;
       lightbox.classList.add("open");
       document.body.style.overflow = "hidden";
       const target = lightboxTrack.children[index];
       if (target) {
         lightboxTrack.scrollTo({ left: target.offsetLeft, behavior: "auto" });
       }
+      lightboxClose?.focus({ preventScroll: true });
     }
     function closeLightbox() {
       if (!lightbox) return;
       lightbox.classList.remove("open");
       document.body.style.overflow = "";
+      lightboxOpener?.focus?.({ preventScroll: true });
+      lightboxOpener = null;
     }
     galleryItems.forEach((el) => {
       const handler = () => openLightbox(Number(el.dataset.galleryIndex));
@@ -164,6 +178,15 @@ export default function ClientInteractions() {
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") stepLightbox(-1);
       if (e.key === "ArrowRight") stepLightbox(1);
+      // Tab resta tra i pulsanti del lightbox (quelli nascosti sono esclusi)
+      if (e.key === "Tab") {
+        const controls = [lightboxClose, lightboxPrev, lightboxNext].filter((b) => b && b.offsetParent !== null);
+        if (!controls.length) return;
+        e.preventDefault();
+        const i = controls.indexOf(document.activeElement);
+        const next = i === -1 ? 0 : (i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+        controls[next].focus();
+      }
     };
     window.addEventListener("keydown", onLightboxKeydown);
     // Swipe up per chiudere, solo su mobile/touch: chiude solo se il gesto è
@@ -214,6 +237,7 @@ export default function ClientInteractions() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       window.removeEventListener("resize", onResizeCloseMenu);
+      window.removeEventListener("keydown", onMenuKeydown);
       burgerBtn.removeEventListener("click", onBurgerClick);
       menuLinks.forEach((a) => a.removeEventListener("click", closeMobileMenu));
       serviziListItems.forEach((item, i) => item.removeEventListener("click", clickHandlers[i]));

@@ -32,7 +32,7 @@ export default function Footer({ claim, slim = false }) {
       </div>
       <div className="footer-grid">
         <div>
-          <Link href="/" className="footer-logo">
+          <Link href="/" className="footer-logo" aria-label="CICO home">
             <BrandMark />
           </Link>
           <p className="footer-tagline">

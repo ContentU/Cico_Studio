@@ -55,7 +55,13 @@ export default function Gallery({ item }) {
           (apertura/chiusura/scroll-to-index/swipe-up) è in
           ClientInteractions.js, coerente col resto del progetto. */}
       {images && (
-        <div className="gallery-lightbox" id="galleryLightbox">
+        <div
+          className="gallery-lightbox"
+          id="galleryLightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Galleria immagini"
+        >
           <button type="button" className="gallery-lightbox-close" id="galleryLightboxClose" aria-label="Chiudi">
             ✕
           </button>
