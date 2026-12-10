@@ -3,8 +3,7 @@
 Home page + pagina di dettaglio Portfolio, a partire dal prototipo statico
 approvato dal cliente. Stessa struttura, stesse animazioni. Testi e foto
 sono ancora segnaposto in attesa dei contenuti definitivi; la pagina
-Portfolio è già collegata a WordPress headless (vedi sotto), con fallback
-automatico ai dati segnaposto se il CMS non risponde.
+Portfolio è collegata a WordPress headless (vedi sotto). Il frontend non pubblica dati dimostrativi quando il CMS non risponde.
 
 ## Come avviarlo
 
@@ -13,9 +12,7 @@ npm install
 npm run dev
 ```
 
-Poi apri http://localhost:3000 (home) e http://localhost:3000/portfolio/villa-igiea-wellness
-(esempio di pagina di dettaglio, funziona anche senza WordPress collegato
-grazie ai dati segnaposto).
+Poi apri http://localhost:3000 e scegli un progetto pubblicato dal portfolio. È necessario un CMS raggiungibile, anche in sviluppo.
 
 ## Cosa c'è dentro
 
@@ -44,8 +41,9 @@ Struttura:
   BlogSection, `ServiceInteractions.js` per accordion e card sovrapposte)
 - `components/blog/BlogIndex.js`, `components/contatti/ContactForm.js`,
   `components/portfolio/*`
-- `lib/wp.js` — accesso a WordPress (Portfolio e Blog) con fallback ai dati
-  segnaposto; `lib/content.js` (nav, footer, WhatsApp, dati home);
+- `lib/wp.js` — accesso a WordPress (Portfolio e Blog) senza fallback dimostrativi;
+  `lib/wp-transport.mjs` — richieste, retry, validazione e inventario slug;
+  `lib/content.js` (nav, footer, WhatsApp, dati home);
   `lib/serviziContent.js` (testi pagine di servizio); `lib/format.js`;
   `lib/media.js`; `lib/mockPortfolio.js`
 - `styles/*.css` — CSS **per pagina**, estratto dalle anteprime HTML approvate
@@ -71,12 +69,15 @@ tassonomie) — dettagli nei commenti in cima al file e nello schema ACF.
 1. Copia `.env.local.example` in `.env.local` e imposta `WORDPRESS_API_URL`
    con l'indirizzo reale (es. `https://cms.cicostudio.it/wp-json/wp/v2`).
    Se non impostata, il progetto usa comunque quell'indirizzo di default.
-2. Se il CMS non risponde (non ancora online, rete, slug non trovato), le
-   funzioni in `lib/wp.js` ricadono automaticamente sui dati di
-   `lib/mockPortfolio.js`, loggando un warning in console — quindi il sito
-   non si rompe mai, ma **verificare sempre in console che non ci siano
-   warning `[wp] ...` una volta che il CMS è online**, altrimenti significa
-   che sta ancora servendo dati segnaposto.
+2. Le richieste al CMS hanno timeout di 10 s e un retry per errori di rete,
+   JSON non valido, HTTP 429 e 5xx. Gli errori si propagano: non diventano
+   record mancanti o dati mock. Solo una risposta valida e vuota al lookup
+   di uno slug porta a notFound(). ISR resta a 3600 secondi; una rigenerazione
+   fallita deve conservare l'ultima versione valida quando disponibile.
+   Una prima build senza CMS può fallire intenzionalmente. Verificare log
+   [wp], comportamento della cache e limiti di durata delle funzioni Netlify.
+3. Test di regressione del trasporto: `node --test tests/wp-transport.test.mjs`.
+   I test simulano le risposte HTTP; build e QA della preview restano obbligatori.
 
 **Requisiti lato WordPress (da verificare/configurare):**
 

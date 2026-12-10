@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 import { notFound } from "next/navigation";
 import { stripTags } from "../../../lib/format";
 import Header from "../../../components/Header";
@@ -23,6 +24,8 @@ import {
 // della build. Se in WordPress viene aggiunto un nuovo progetto dopo il
 // deploy, Next lo genera comunque on-demand alla prima visita (fallback via
 // ISR, grazie al `revalidate` impostato in lib/wp.js).
+export const revalidate = 3600;
+
 export async function generateStaticParams() {
   const slugs = await getAllPortfolioSlugs();
   return slugs.map((slug) => ({ slug }));
@@ -30,16 +33,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const item = await getPortfolioBySlug(params.slug);
-  if (!item) return {};
-  return {
-    title: `${item.title} — CICO Portfolio`,
-    description: stripTags(item.descrizioneBreve) || undefined,
-  };
+  if (item === null) notFound();
+  return pageMetadata(`/portfolio/${params.slug}`, {title: `${item.title} — CICO Portfolio`, description: stripTags(item.descrizioneBreve) || undefined});
 }
 
 export default async function PortfolioDetailPage({ params }) {
   const item = await getPortfolioBySlug(params.slug);
-  if (!item) notFound();
+  if (item === null) notFound();
 
   const [relatedPortfolio, relatedBlog] = await Promise.all([
     getRelatedPortfolio(item),

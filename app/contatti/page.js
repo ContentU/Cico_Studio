@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../lib/seo";
 import Header from "../../components/Header";
 import MobileMenu from "../../components/MobileMenu";
 import Footer from "../../components/Footer";
@@ -6,11 +7,11 @@ import ContactForm from "../../components/contatti/ContactForm";
 import { footerLinks } from "../../lib/content";
 import "../../styles/contatti.css";
 
-export const metadata = {
+export const metadata = pageMetadata("/contatti", {
   title: "Contatti — CICO",
   description:
     "Raccontaci il tuo progetto: bastano poche righe per cominciare. Ti rispondiamo entro un giorno lavorativo.",
-};
+});
 
 export default function ContattiPage() {
   const c = footerLinks.contatti;

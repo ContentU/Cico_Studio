@@ -1,3 +1,4 @@
+import { pageMetadata } from "../../../lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "../../../components/Header";
@@ -11,6 +12,8 @@ import "../../../styles/article.css";
 
 // Una pagina statica per ogni articolo noto alla build; gli articoli nuovi
 // vengono generati on-demand alla prima visita (poi rivalidati ogni ora).
+export const revalidate = 3600;
+
 export async function generateStaticParams() {
   const slugs = await getAllPostSlugs();
   return slugs.map((slug) => ({ slug }));
@@ -18,12 +21,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const post = await getPostBySlug(params.slug);
-  if (!post) return {};
-  return {
-    title: `${post.title} — CICO`,
-    description: post.excerpt || undefined,
-    openGraph: post.image ? { images: [post.image] } : undefined,
-  };
+  if (post === null) notFound();
+  return pageMetadata(`/blog/${params.slug}`, {title: `${post.title} — CICO`, description: post.excerpt || undefined, image: post.image, type: "article"});
 }
 
 // CTA in fondo all'articolo: testo specifico per la categoria Hotel, generico
@@ -41,7 +40,7 @@ const CTA = {
 
 export default async function ArticlePage({ params }) {
   const post = await getPostBySlug(params.slug);
-  if (!post) notFound();
+  if (post === null) notFound();
   const related = await getRelatedPosts(post, 3);
   const cta = CTA[post.cat] || CTA.default;
 

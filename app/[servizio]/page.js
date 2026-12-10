@@ -1,3 +1,4 @@
+import { pageMetadata, SITE_URL, jsonLd } from "../../lib/seo";
 import { notFound } from "next/navigation";
 import Header from "../../components/Header";
 import MobileMenu from "../../components/MobileMenu";
@@ -31,7 +32,7 @@ export function generateStaticParams() {
 export function generateMetadata({ params }) {
   const page = servizioPages[params.servizio];
   if (!page) return {};
-  return { title: page.meta.title, description: page.meta.description };
+  return pageMetadata(`/${params.servizio}`, page.meta);
 }
 
 export default async function ServicePage({ params }) {
@@ -46,6 +47,7 @@ export default async function ServicePage({ params }) {
 
   return (
     <div className={`pg-service${params.servizio === "video-hotel" ? " pg-video" : ""}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({"@context":"https://schema.org","@type":"Service",name:page.hero.title.replace(/\s+/g," "),description:page.meta.description,url:`${SITE_URL}/${params.servizio}`,provider:{"@id":SITE_URL+"/#organization"}}) }} />
       <Header />
       <MobileMenu />
       <main>
@@ -72,7 +74,7 @@ export default async function ServicePage({ params }) {
         <WhyStack why={page.why} images={images.cards} />
         <FaqSection faq={page.faq} />
       </main>
-      <BlogSection posts={posts} fallback={page.blog.fallback} category={page.blog.category} />
+      <BlogSection posts={posts} category={page.blog.category} />
       <div className="service-cta-block">
         <p>{page.cta.text}</p>
       </div>
