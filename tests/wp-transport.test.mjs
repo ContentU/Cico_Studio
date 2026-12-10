@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { WordPressError, lookupPublished, publishedSlugs } from "../lib/wp-transport.mjs";
+import { lowercaseRedirect } from "../lib/slug.mjs";
+import { WordPressError, lookupPublished, publishedByIds, publishedSlugs } from "../lib/wp-transport.mjs";
 
 const record = { id: 17, slug: "real-project", status: "publish", title: { rendered: "Real project" } };
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers });
@@ -83,4 +84,24 @@ test("invalid inventory slug rejects", async () => {
 test("empty inventory with successful response is valid", async () => {
   const f = fixture(json([]));
   assert.deepEqual(await publishedSlugs("posts", f.options), []);
+});
+test("slug with different letter case resolves to the published record", async () => {
+  const f = fixture(json([record]));
+  assert.deepEqual(await lookupPublished("portfolio", "Real-Project", f.options), record);
+});
+test("only paths with capital letters are redirected", () => {
+  assert.equal(lowercaseRedirect("/portfolio/Real-Project"), "/portfolio/real-project");
+  assert.equal(lowercaseRedirect("/portfolio/real-project"), null);
+  assert.equal(lowercaseRedirect("/blog/caff%C3%A8"), null);
+});
+test("manual relations are requested as one published list, in the editor order", async () => {
+  const f = fixture(json([record]));
+  assert.deepEqual(await publishedByIds("portfolio", [192, "47"], f.options), [record]);
+  assert.equal(f.calls.length, 1);
+  assert.ok(f.calls[0].url.includes("/portfolio?include=192,47&orderby=include&per_page=2&status=publish"));
+});
+test("no related ids means no request", async () => {
+  const f = fixture();
+  assert.deepEqual(await publishedByIds("posts", [], f.options), []);
+  assert.equal(f.calls.length, 0);
 });

@@ -69,7 +69,7 @@ tassonomie) — dettagli nei commenti in cima al file e nello schema ACF.
 1. Copia `.env.local.example` in `.env.local` e imposta `WORDPRESS_API_URL`
    con l'indirizzo reale (es. `https://cms.cicostudio.it/wp-json/wp/v2`).
    Se non impostata, il progetto usa comunque quell'indirizzo di default.
-2. Le richieste al CMS hanno timeout di 12 s e un retry per errori di rete,
+2. Le richieste al CMS hanno timeout di 10 s e un retry per errori di rete,
    JSON non valido, HTTP 429 e 5xx. Gli errori si propagano: non diventano
    record mancanti o dati mock. Solo una risposta valida e vuota al lookup
    di uno slug porta a notFound(). ISR resta a 3600 secondi; una rigenerazione
