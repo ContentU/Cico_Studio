@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, str, stripControl, upstreamSignal } from "../../../lib/api-guard.mjs";
+import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, methodNotAllowed, methodOptions, str, stripControl, upstreamSignal } from "../../../lib/api-guard.mjs";
 
 // Endpoint del form Contatti (POST /api/contatti).
 //
@@ -31,6 +31,14 @@ import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, str, stripCo
 // Punto di innesto per Brevo/email: sostituire il blocco "CONSEGNA" qui sotto.
 
 export const runtime = "nodejs";
+
+// Never cache unsupported-method responses; do not invoke delivery handlers.
+export const GET = methodNotAllowed;
+export const HEAD = methodNotAllowed;
+export const PUT = methodNotAllowed;
+export const PATCH = methodNotAllowed;
+export const DELETE = methodNotAllowed;
+export const OPTIONS = methodOptions;
 
 const TIPOLOGIE_MAX = 120;
 const PREFERENZE = ["email", "telefono", "whatsapp"];

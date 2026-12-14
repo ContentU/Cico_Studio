@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  MAX_BODY_BYTES, deployContext, emailField, guardRequest, isAllowedOrigin, isDeliveryAllowed,
+  MAX_BODY_BYTES, methodNotAllowed, methodOptions, deployContext, emailField, guardRequest, isAllowedOrigin, isDeliveryAllowed,
   isJsonContentType, isValidEmail, readJsonObject, str, stripControl,
 } from "../lib/api-guard.mjs";
 
@@ -127,4 +127,20 @@ test("email field rejects control characters and oversized input without truncat
   assert.equal(emailField("test\u0000@example.com"), null);
   assert.equal(emailField("a".repeat(250) + "@example.com"), null);
   assert.equal(emailField({ email: "test@example.com" }), null);
+});
+
+test("unsupported methods return empty 405, no-store and correct Allow", async () => {
+  const response = methodNotAllowed();
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("allow"), "POST, OPTIONS");
+  assert.equal(await response.text(), "");
+});
+
+test("OPTIONS returns empty 204, no-store and correct Allow", async () => {
+  const response = methodOptions();
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("allow"), "POST, OPTIONS");
+  assert.equal(await response.text(), "");
 });

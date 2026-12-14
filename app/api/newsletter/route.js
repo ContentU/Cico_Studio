@@ -1,4 +1,4 @@
-import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, upstreamSignal } from "../../../lib/api-guard.mjs";
+import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, methodNotAllowed, methodOptions, upstreamSignal } from "../../../lib/api-guard.mjs";
 
 // POST /api/newsletter — iscrive un indirizzo alla lista Brevo.
 // Iscrizione diretta (senza double opt-in): richiede il consenso privacy.
@@ -17,6 +17,14 @@ import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, upstreamSign
 // `preview: true`) anche se le variabili Brevo sono ereditate.
 
 export const runtime = "nodejs";
+
+// Never cache unsupported-method responses; do not invoke delivery handlers.
+export const GET = methodNotAllowed;
+export const HEAD = methodNotAllowed;
+export const PUT = methodNotAllowed;
+export const PATCH = methodNotAllowed;
+export const DELETE = methodNotAllowed;
+export const OPTIONS = methodOptions;
 
 export async function POST(request) {
   const guard = await guardRequest(request);
