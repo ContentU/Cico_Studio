@@ -20,9 +20,10 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
-  const post = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
   if (post === null) notFound();
-  return pageMetadata(`/blog/${params.slug}`, {title: `${post.title} — CICO`, description: post.excerpt || undefined, image: post.image, type: "article"});
+  return pageMetadata(`/blog/${slug}`, {title: `${post.title} — CICO`, description: post.excerpt || undefined, image: post.image, type: "article"});
 }
 
 // CTA in fondo all'articolo: testo specifico per la categoria Hotel, generico
@@ -39,7 +40,8 @@ const CTA = {
 };
 
 export default async function ArticlePage({ params }) {
-  const post = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
   if (post === null) notFound();
   const related = await getRelatedPosts(post, 3);
   const cta = CTA[post.cat] || CTA.default;

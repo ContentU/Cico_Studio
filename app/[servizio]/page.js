@@ -29,16 +29,18 @@ export function generateStaticParams() {
   return servizioSlugs.map((servizio) => ({ servizio }));
 }
 
-export function generateMetadata({ params }) {
-  const page = servizioPages[params.servizio];
+export async function generateMetadata({ params }) {
+  const { servizio } = await params;
+  const page = servizioPages[servizio];
   if (!page) return {};
-  return pageMetadata(`/${params.servizio}`, page.meta);
+  return pageMetadata(`/${servizio}`, page.meta);
 }
 
 export default async function ServicePage({ params }) {
-  const page = servizioPages[params.servizio];
+  const { servizio } = await params;
+  const page = servizioPages[servizio];
   if (!page) notFound();
-  const images = serviziImages[params.servizio];
+  const images = serviziImages[servizio];
 
   const [projects, posts] = await Promise.all([
     getPortfolioByFilter({ area: page.showcase.area, servizio: page.showcase.servizio }, 6),
@@ -46,8 +48,8 @@ export default async function ServicePage({ params }) {
   ]);
 
   return (
-    <div className={`pg-service${params.servizio === "video-hotel" ? " pg-video" : ""}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({"@context":"https://schema.org","@type":"Service",name:page.hero.title.replace(/\s+/g," "),description:page.meta.description,url:`${SITE_URL}/${params.servizio}`,provider:{"@id":SITE_URL+"/#organization"}}) }} />
+    <div className={`pg-service${servizio === "video-hotel" ? " pg-video" : ""}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({"@context":"https://schema.org","@type":"Service",name:page.hero.title.replace(/\s+/g," "),description:page.meta.description,url:`${SITE_URL}/${servizio}`,provider:{"@id":SITE_URL+"/#organization"}}) }} />
       <Header />
       <MobileMenu />
       <main>
@@ -62,7 +64,7 @@ export default async function ServicePage({ params }) {
             extra
           />
         )}
-        {params.servizio !== "video-hotel" && (
+        {servizio !== "video-hotel" && (
           <Showcase
             label={page.showcase.label}
             title={page.showcase.title}
@@ -70,7 +72,7 @@ export default async function ServicePage({ params }) {
             items={projects}
           />
         )}
-        {params.servizio === "video-hotel" && <VideoGallery />}
+        {servizio === "video-hotel" && <VideoGallery />}
         <WhyStack why={page.why} images={images.cards} />
         <FaqSection faq={page.faq} />
       </main>

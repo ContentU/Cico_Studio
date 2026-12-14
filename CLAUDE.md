@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Next.js (App Router, JS not TS) site for CICO — fotografia/video/contenuti per hotel, host e B&B.
+Next.js 16 (App Router, JS not TS; route `params` are async) site for CICO — fotografia/video/contenuti per hotel, host e B&B.
 Built from an approved static prototype (`07_Output-Sito/`, outside this repo) — same structure and
 animations, ported to React components. Portfolio content is wired to a headless WordPress instance;
 everything else is still static placeholder data.
@@ -16,10 +16,10 @@ npm install
 npm run dev     # http://localhost:3000
 npm run build
 npm run start
-npm run lint
+npm test        # node --test tests/*.test.mjs (wp-transport, slug, api-guard)
 ```
 
-No test suite exists in this repo.
+Next 16 removed `next lint`, so there is no lint script (no ESLint config in the repo).
 
 ## Architecture
 
@@ -47,6 +47,13 @@ No test suite exists in this repo.
     data — when WordPress content should be live, grep the console for that prefix to catch pages
     still serving placeholders.
 
+- `lib/api-guard.mjs` — security guards shared by `/api/contatti` and `/api/newsletter`: Origin
+  check, strict JSON (media type, plain object, 16 KiB streamed limit), string/email validation,
+  CR/LF stripping for mail headers, upstream timeouts, no-store responses, and **preview
+  suppression** (no real delivery outside the Netlify `production` context; returns 503
+  `{preview:true}`). Rate limiting is platform-side: `netlify/edge-functions/rl-*.ts` are
+  pass-through edge functions carrying Netlify `rateLimit` rules (5 req / 60 s per IP+domain).
+- `next.config.mjs` — security headers (CSP is still **Report-Only**) and `CICO_DEPLOY_CONTEXT`.
 - `components/` — one component per Home section (Header, Hero, Portfolio, Servizi, Lavoriamo, Blog,
   Footer), plus `ClientInteractions.js` which holds all scroll/animation logic ported from the
   prototype in vanilla JS. It's reused across pages and self-disables for any element it can't find
