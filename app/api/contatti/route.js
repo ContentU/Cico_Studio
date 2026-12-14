@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { guardRequest, isDeliveryAllowed, isValidEmail, jsonResponse, str, stripControl, upstreamSignal } from "../../../lib/api-guard.mjs";
+import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, str, stripControl, upstreamSignal } from "../../../lib/api-guard.mjs";
 
 // Endpoint del form Contatti (POST /api/contatti).
 //
@@ -19,8 +19,6 @@ import { guardRequest, isDeliveryAllowed, isValidEmail, jsonResponse, str, strip
 //   2) se è impostata la variabile d'ambiente CONTACT_WEBHOOK_URL, la richiesta
 //     viene inviata in POST (JSON) a quell'URL: va bene un webhook di
 //     Make/Zapier/n8n, un endpoint WordPress o un servizio email;
-//   • in sviluppo (NODE_ENV !== "production") senza webhook la richiesta viene
-//     solo loggata in console;
 //   • in produzione senza webhook risponde 503, così il form mostra
 //     l'errore invece di perdere silenziosamente le richieste.
 //
@@ -48,7 +46,7 @@ export async function POST(request) {
   const raw = {
     nome: str(body.nome, 120),
     telefono: str(body.telefono, 40),
-    email: str(body.email, 254),
+    email: emailField(body.email),
     tipologia: str(body.tipologia, TIPOLOGIE_MAX),
     messaggio: str(body.messaggio, 3000),
   };
@@ -65,7 +63,7 @@ export async function POST(request) {
   };
 
   if (data.nome.length < 2) errors.push("nome");
-  if (!isValidEmail(data.email)) errors.push("email");
+  if (!data.email) errors.push("email");
   if (data.telefono && !/^[+()\d\s.-]{6,}$/.test(data.telefono)) errors.push("telefono");
   if (!data.tipologia) errors.push("tipologia");
   if (!data.privacy) errors.push("privacy");
@@ -146,7 +144,7 @@ export async function POST(request) {
       });
       if (!res.ok) throw new Error(`brevo ${res.status}`);
     } catch (err) {
-      console.error("[contatti] invio Brevo fallito:", err?.name === "TimeoutError" ? "timeout" : err?.message?.slice(0, 40));
+      console.error("[contatti] invio Brevo fallito:", err?.name === "TimeoutError" ? "timeout" : "provider_error");
       return jsonResponse({ error: "Consegna non riuscita" }, 502);
     }
   } else if (webhook) {
@@ -159,11 +157,9 @@ export async function POST(request) {
       });
       if (!res.ok) throw new Error(`webhook ${res.status}`);
     } catch (err) {
-      console.error("[contatti] consegna fallita:", err?.name === "TimeoutError" ? "timeout" : err?.message?.slice(0, 40));
+      console.error("[contatti] consegna fallita:", err?.name === "TimeoutError" ? "timeout" : "provider_error");
       return jsonResponse({ error: "Consegna non riuscita" }, 502);
     }
-  } else if (process.env.NODE_ENV !== "production") {
-    console.log("[contatti] (dev) richiesta valida ricevuta, nessun provider configurato");
   } else {
     console.error("[contatti] nessun provider di consegna configurato: richiesta non consegnata");
     return jsonResponse({ error: "Servizio non configurato" }, 503);

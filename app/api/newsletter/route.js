@@ -1,4 +1,4 @@
-import { guardRequest, isDeliveryAllowed, isValidEmail, jsonResponse, str, upstreamSignal } from "../../../lib/api-guard.mjs";
+import { emailField, guardRequest, isDeliveryAllowed, jsonResponse, upstreamSignal } from "../../../lib/api-guard.mjs";
 
 // POST /api/newsletter — iscrive un indirizzo alla lista Brevo.
 // Iscrizione diretta (senza double opt-in): richiede il consenso privacy.
@@ -8,7 +8,7 @@ import { guardRequest, isDeliveryAllowed, isValidEmail, jsonResponse, str, upstr
 //   BREVO_API_KEY   chiave API Brevo (SMTP & API → Chiavi API)
 //   BREVO_LIST_ID   ID numerico della lista (Contatti → Liste)
 //
-// Senza chiave/lista: in sviluppo logga e risponde ok; in produzione risponde 503.
+// Consegna consentita solo in contesto production esplicito; senza chiave/lista risponde 503.
 // Se il contatto esiste già viene semplicemente aggiornato (updateEnabled).
 //
 // SICUREZZA: vedi lib/api-guard.mjs (Origin, JSON stretto max 16 KiB, timeout,
@@ -25,8 +25,8 @@ export async function POST(request) {
 
   if (body.website) return jsonResponse({ ok: true }); // honeypot
 
-  const email = str(body.email, 254);
-  if (!isValidEmail(email)) {
+  const email = emailField(body.email);
+  if (!email) {
     return jsonResponse({ error: "Email non valida" }, 422);
   }
   if (body.consent !== true) {
@@ -41,10 +41,6 @@ export async function POST(request) {
   const apiKey = process.env.BREVO_API_KEY;
   const listId = Number(process.env.BREVO_LIST_ID);
   if (!apiKey || !listId) {
-    if (process.env.NODE_ENV !== "production") {
-      console.log("[newsletter] (dev, Brevo non configurato) iscrizione valida ricevuta");
-      return jsonResponse({ ok: true });
-    }
     console.error("[newsletter] BREVO_API_KEY / BREVO_LIST_ID non configurate");
     return jsonResponse({ error: "Servizio non configurato" }, 503);
   }

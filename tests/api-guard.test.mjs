@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  MAX_BODY_BYTES, deployContext, guardRequest, isAllowedOrigin, isDeliveryAllowed,
+  MAX_BODY_BYTES, deployContext, emailField, guardRequest, isAllowedOrigin, isDeliveryAllowed,
   isJsonContentType, isValidEmail, readJsonObject, str, stripControl,
 } from "../lib/api-guard.mjs";
 
@@ -99,13 +99,32 @@ test("email validation", () => {
     assert.equal(isValidEmail(ko), false, String(ko));
 });
 
-test("delivery only in production context or outside Netlify", () => {
-  assert.equal(isDeliveryAllowed({}, undefined), true);
+test("delivery requires explicit and consistent production context", () => {
+  assert.equal(isDeliveryAllowed({}, undefined), false);
   assert.equal(isDeliveryAllowed({ CICO_DEPLOY_CONTEXT: "production" }, undefined), true);
   assert.equal(isDeliveryAllowed({ CICO_DEPLOY_CONTEXT: "deploy-preview" }, undefined), false);
   assert.equal(isDeliveryAllowed({ CONTEXT: "branch-deploy" }, undefined), false);
   assert.equal(isDeliveryAllowed({}, { context: { deploy: { context: "dev" } } }), false);
-  // Runtime context wins over the build-time value.
+  // Conflicting context sources always deny delivery.
   assert.equal(isDeliveryAllowed({ CICO_DEPLOY_CONTEXT: "production" }, { context: { deploy: { context: "deploy-preview" } } }), false);
+  assert.equal(isDeliveryAllowed({ CICO_DEPLOY_CONTEXT: "deploy-preview", CONTEXT: "production" }, undefined), false);
+  assert.equal(isDeliveryAllowed({ CICO_DEPLOY_CONTEXT: "deploy-preview" }, { context: { deploy: { context: "production" } } }), false);
+  assert.equal(isDeliveryAllowed({ CONTEXT: "production" }, undefined), true);
+  assert.equal(isDeliveryAllowed({ NODE_ENV: "development" }, undefined), false);
   assert.equal(deployContext({}, undefined), "");
+});
+
+test("origin rejects spoofed forwarded host and scheme mismatch", () => {
+  assert.equal(isAllowedOrigin(req("{}", { origin: "https://evil.example", "x-forwarded-host": "evil.example", host: "evil.example" })), false);
+  assert.equal(isAllowedOrigin(req("{}", { origin: "http://cicostudio.it" })), false);
+  assert.equal(isAllowedOrigin(req("{}", { origin: "https://cicostudio.it", "sec-fetch-site": "cross-site" })), false);
+  assert.equal(isAllowedOrigin(req("{}", { origin: "https://cicostudio.it/path" })), false);
+});
+
+test("email field rejects control characters and oversized input without truncation", () => {
+  assert.equal(emailField("  test@example.com  "), "test@example.com");
+  assert.equal(emailField("test@example.com\r\n"), null);
+  assert.equal(emailField("test\u0000@example.com"), null);
+  assert.equal(emailField("a".repeat(250) + "@example.com"), null);
+  assert.equal(emailField({ email: "test@example.com" }), null);
 });
