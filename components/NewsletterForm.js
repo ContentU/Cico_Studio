@@ -70,7 +70,7 @@ export default function NewsletterForm() {
       <label className="nl-consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>
-          Acconsento al trattamento dei dati per ricevere la newsletter. <a href="#">Informativa privacy</a>
+          Acconsento al trattamento dei dati per ricevere la newsletter. <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Informativa privacy</a>
         </span>
       </label>
       <p className={`nl-msg${state.status === "ok" ? " ok" : state.status === "error" ? " err" : ""}`} role="status" aria-live="polite">
