@@ -32,13 +32,15 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }) {
-  const item = await getPortfolioBySlug(params.slug);
+  const { slug } = await params;
+  const item = await getPortfolioBySlug(slug);
   if (item === null) notFound();
-  return pageMetadata(`/portfolio/${params.slug}`, {title: `${item.title} — CICO Portfolio`, description: stripTags(item.descrizioneBreve) || undefined});
+  return pageMetadata(`/portfolio/${slug}`, {title: `${item.title} — CICO Portfolio`, description: stripTags(item.descrizioneBreve) || undefined});
 }
 
 export default async function PortfolioDetailPage({ params }) {
-  const item = await getPortfolioBySlug(params.slug);
+  const { slug } = await params;
+  const item = await getPortfolioBySlug(slug);
   if (item === null) notFound();
 
   const [relatedPortfolio, relatedBlog] = await Promise.all([
