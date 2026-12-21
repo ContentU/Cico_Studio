@@ -1,5 +1,6 @@
 import { SITE_URL } from "../lib/seo";
 import "./globals.css";
+import Script from "next/script";
 import WhatsAppFab from "../components/WhatsAppFab";
 import MobileCta from "../components/MobileCta";
 import PageLoader from "../components/PageLoader";
@@ -19,6 +20,13 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://use.typekit.net/oep4mbq.css" />
       </head>
       <body>
+        {/* Cookie banner e privacy policy (Cookie-Script), caricato prima di ogni altro script */}
+        <Script
+          id="cookie-script"
+          src="https://cdn.cookie-script.com/s/2fca76282530948c4198daf0a627a6bf.js"
+          strategy="beforeInteractive"
+          charSet="UTF-8"
+        />
         {children}
         <MobileCta />
         <WhatsAppFab />

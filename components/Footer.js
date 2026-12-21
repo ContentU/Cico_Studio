@@ -85,7 +85,9 @@ export default function Footer({ claim, slim = false }) {
           <br />
           {legalAddress}
         </span>
-        <span>Privacy Policy · Termini di servizio</span>
+        <span>
+          <Link href="/privacy-policy">Privacy Policy</Link>
+        </span>
       </div>
     </footer>
   );

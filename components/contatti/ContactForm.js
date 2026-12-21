@@ -214,7 +214,7 @@ export default function ContactForm() {
             }}
           />
           <span>
-            Ho letto l&apos;<a href="#">informativa privacy</a> e acconsento al trattamento dei dati
+            Ho letto l&apos;<a href="/privacy-policy" target="_blank" rel="noopener noreferrer">informativa privacy</a> e acconsento al trattamento dei dati
             per essere ricontattato.
           </span>
           <div className="err">Per inviare la richiesta serve il tuo consenso.</div>

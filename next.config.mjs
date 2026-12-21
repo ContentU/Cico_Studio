@@ -3,6 +3,7 @@
 //   • Typekit (TT Travel Next): stylesheet + fonts from use.typekit.net, p.typekit.net
 //   • YouTube embeds (youtube-nocookie.com) + thumbnails (img.youtube.com)
 //   • CMS images from cms.cicostudio.it (WordPress, possibly via *.wp.com)
+//   • hosted Brevo newsletter iframe, loaded only after opening the dialog
 //   • inline JSON-LD and Next.js inline bootstrap scripts, inline style attributes
 // Switch to an enforced "Content-Security-Policy" only after checking the console
 // on every template (home, servizi, portfolio, blog, contatti) shows no violations.
@@ -13,7 +14,7 @@ const csp = [
   "font-src 'self' data: https://use.typekit.net",
   "img-src 'self' data: blob: https://cms.cicostudio.it https://*.wp.com https://img.youtube.com https://p.typekit.net",
   "media-src 'self' https://cms.cicostudio.it",
-  "frame-src https://www.youtube-nocookie.com",
+  "frame-src https://www.youtube-nocookie.com https://4b5fb5d2.sibforms.com",
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
